@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Barn - 知识谷仓</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Press Start 2P', monospace;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .barn-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('home/barn背景图.png?v=2');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            padding: 10px 16px;
+            background: linear-gradient(180deg, #8B5A2B 0%, #6B4423 100%);
+            border: 3px solid #5D3A1A;
+            border-radius: 8px;
+            color: #F5DEB3;
+            font-size: 11px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 3px 3px 0 #3D2914;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 顶部标题栏 */
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 100px 0 130px;
+            z-index: 50;
+        }
+
+
+        /* 搜索框 */
+        .search-box {
+            position: relative;
+            background: linear-gradient(180deg, #F5DEB3 0%, #DEB887 100%);
+            border: 3px solid #5D3A1A;
+            border-radius: 25px;
+            padding: 8px 16px 8px 36px;
+            display: flex;
+            align-items: center;
+            width: 280px;
+            box-shadow: 3px 3px 0 #3D2914;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #3D2914;
+            font-size: 10px;
+            font-family: 'Press Start 2P', monospace;
+            width: 100%;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            font-size: 14px;
+            color: #3D2914;
+        }
+
+        .search-btn {
+            background: #8B5A2B;
+            border: 2px solid #5D3A1A;
+            color: #F5DEB3;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        /* 筛选按钮 */
+        .filter-btn {
+            padding: 10px 14px;
+            background: linear-gradient(180deg, #8B5A2B 0%, #6B4423 100%);
+            border: 3px solid #5D3A1A;
+            border-radius: 8px;
+            color: #F5DEB3;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 #3D2914;
+        }
+
+        /* 左侧分类面板 */
+        .sidebar {
+            position: absolute;
+            left: 2%;
+            top: 100px;
+            bottom: 40px;
+            width: 20%;
+            background: linear-gradient(180deg, #5D3A1A 0%, #4A2D14 50%, #3D2410 100%);
+            border: 4px solid #2D1808;
+            border-radius: 8px;
+            box-shadow: 
+                4px 4px 0 #1A0D04,
+                inset 0 0 15px rgba(0, 0, 0, 0.4);
+            z-index: 30;
+            overflow: hidden;
+        }
+
+        /* 侧边栏顶部 */
+        .sidebar-header {
+            background: linear-gradient(180deg, #6B4423 0%, #4A2D14 100%);
+            padding: 12px;
+            color: #F5DEB3;
+            font-size: 11px;
+            text-shadow: 1px 1px 0 #1A0D04;
+            border-bottom: 3px solid #2D1808;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 分类列表 */
+        .category-list {
+            padding: 12px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 8px;
+            margin-bottom: 6px;
+            background: rgba(139, 90, 43, 0.4);
+            border: 2px solid #6B4423;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #F5DEB3;
+        }
+
+        .category-item:hover {
+            background: rgba(139, 90, 43, 0.7);
+            transform: translateX(4px);
+        }
+
+        .category-item.active {
+            background: linear-gradient(180deg, #8B5A2B 0%, #6B4423 100%);
+            border-color: #F5DEB3;
+            color: #FFF8E7;
+            text-shadow: 1px 1px 0 #2D1808;
+        }
+
+        .category-icon {
+            font-size: 16px;
+        }
+
+        .category-name {
+            font-size: 9px;
+            color: #F5DEB3;
+            flex: 1;
+        }
+
+        .category-item.active .category-name {
+            color: #FFF8E7;
+        }
+
+        /* 底部垃圾桶 */
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px;
+            border-top: 2px dashed #8B5A2B;
+            background: linear-gradient(180deg, #DEB887 0%, #C4A574 100%);
+        }
+
+        .trash-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(139, 90, 43, 0.2);
+            border: 2px solid #8B5A2B;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .trash-item:hover {
+            background: rgba(139, 90, 43, 0.4);
+        }
+
+        .trash-icon {
+            font-size: 16px;
+        }
+
+        .trash-name {
+            font-size: 9px;
+            color: #3D2914;
+        }
+
+        /* 中央置物架区域 */
+        .shelf-area {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        /* 罐子标签 - 直接作为可点击链接 */
+        .jar {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s;
+            pointer-events: auto;
+            z-index: 5;
+        }
+
+        /* 8个标签的精确位置 - 基于背景图位置 */
+        .jar-lecture    { left: 27%; top: 31.5%; }
+        .jar-experiment { left: 42%; top: 32%; }
+        .jar-project    { left: 57.5%; top: 31.5%; }
+        .jar-paper      { left: 72%; top: 31.5%; }
+
+        .jar-weekly     { left: 27%; top: 68.5%; }
+        .jar-reference  { left: 43%; top: 69%; }
+        .jar-idea       { left: 57.5%; top: 68.5%; }
+        .jar-archive    { left: 71.5%; top: 72%; }
+
+        .jar:hover {
+            transform: translateY(-6px) scale(1.05);
+            z-index: 10;
+        }
+
+        /* 罐子主体 - 已删除 */
+
+        /* 罐子标签 - 直接作为可点击元素 */
+        .jar-label {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, rgba(255, 248, 231, 0.95) 0%, rgba(245, 222, 179, 0.95) 100%);
+            border: 2px solid #5D3A1A;
+            border-radius: 4px;
+            padding: 6px 10px;
+            text-align: center;
+            z-index: 10;
+            width: 130px;
+            height: 60px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            transform: translateX(-50%);
+            margin-left: 50%;
+        }
+
+        .jar-label::before, .jar-label::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            width: 4px;
+            height: 4px;
+            background: #3D2914;
+            border-radius: 50%;
+        }
+
+        .jar-label::before { left: 6px; }
+        .jar-label::after { right: 6px; }
+
+        .jar-icon {
+            font-size: 16px;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .jar-name {
+            font-size: 11px;
+            color: #3D2914;
+            font-weight: bold;
+        }
+
+        .jar-count {
+            font-size: 9px;
+            color: #6B4423;
+            margin-top: 1px;
+        }
+
+        /* 内部内容预览 - 隐藏 */
+        .jar-contents {
+            display: none;
+        }
+
+        /* 右侧木梯装饰 */
+        .ladder {
+            position: absolute;
+            right: 30px;
+            top: 100px;
+            bottom: 40px;
+            width: 50px;
+            z-index: 5;
+        }
+
+        .ladder-rail {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            background: linear-gradient(90deg, #5D3A1A 0%, #8B5A2B 50%, #5D3A1A 100%);
+            border: 2px solid #3D2914;
+            border-radius: 4px;
+        }
+
+        .ladder-rail.left { left: 0; }
+        .ladder-rail.right { right: 0; }
+
+        .ladder-rung {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(180deg, #6B4423 0%, #5D3A1A 50%, #4A2D14 100%);
+            border: 1px solid #3D2914;
+            border-radius: 2px;
+        }
+
+        .ladder-rung:nth-child(3) { top: 15%; }
+        .ladder-rung:nth-child(4) { top: 30%; }
+        .ladder-rung:nth-child(5) { top: 45%; }
+        .ladder-rung:nth-child(6) { top: 60%; }
+        .ladder-rung:nth-child(7) { top: 75%; }
+        .ladder-rung:nth-child(8) { top: 90%; }
+
+        /* 小鸟装饰 */
+        .bird {
+            position: absolute;
+            top: 110px;
+            right: 90px;
+            font-size: 28px;
+            z-index: 6;
+            animation: birdBob 2s ease-in-out infinite;
+        }
+
+        @keyframes birdBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* 条目详情弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            width: 500px;
+            max-height: 70vh;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(139, 90, 43, 0.15) 0%, transparent 50%),
+                linear-gradient(135deg, #D4B896 0%, #C9A876 50%, #B8956A 100%);
+            border: 4px solid #8B6F47;
+            border-radius: 12px;
+            box-shadow: 5px 5px 20px rgba(0,0,0,0.5);
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #8B6F47;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            color: #3D2914;
+        }
+
+        .modal-close {
+            background: #B71C1C;
+            border: 2px solid #4A0000;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .modal-body {
+            font-size: 10px;
+            color: #3D2914;
+            line-height: 1.8;
+        }
+
+        .modal-field {
+            margin-bottom: 12px;
+        }
+
+        .modal-field-label {
+            font-size: 9px;
+            color: #5D3A1A;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .modal-field-value {
+            font-size: 10px;
+            color: #3D2914;
+            white-space: pre-wrap;
+            background: rgba(255, 248, 231, 0.5);
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #8B6F47;
+        }
+
+        /* 通知 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            color: #F5DEB3;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 11px;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* 罐子选中态 */
+        .jar.selected {
+            transform: translateY(-12px) scale(1.1);
+        }
+
+        .jar.selected .jar-lid {
+            transform: translateX(-50%) translateY(-15px) rotate(-10deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="barn-container">
+        <!-- 返回按钮 -->
+        <button class="back-btn" onclick="navigateTo('index.html')">← Back</button>
+
+        <!-- 顶部栏 -->
+        <div class="top-bar">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="Search notes..." onkeyup="searchEntries()">
+                <button class="search-btn" onclick="searchEntries()">Search</button>
+            </div>
+            <button class="filter-btn" onclick="toggleView()">⚙️</button>
+        </div>
+
+        <!-- 左侧分类面板 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <span>♻️</span>
+                <span>All Notes</span>
+            </div>
+            <div class="category-list" id="category-list">
+                <!-- 分类项动态生成 -->
+            </div>
+            <div class="sidebar-footer">
+                <div class="trash-item" onclick="showTrash()">
+                    <span class="trash-icon">🗑️</span>
+                    <span class="trash-name">Trash</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中央置物架 -->
+        <div class="shelf-area" id="shelf-area">
+        </div>
+
+        <!-- 右侧木梯 -->
+        <div class="ladder">
+            <div class="ladder-rail left"></div>
+            <div class="ladder-rail right"></div>
+            <div class="ladder-rung"></div>
+            <div class="ladder-rung"></div>
+            <div class="ladder-rung"></div>
+            <div class="ladder-rung"></div>
+            <div class="ladder-rung"></div>
+            <div class="ladder-rung"></div>
+        </div>
+
+        <!-- 小鸟 -->
+        <div class="bird">🐦</div>
+
+        <!-- 详情弹窗 -->
+        <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+            <div class="modal" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <div class="modal-title" id="modal-title">Entry Details</div>
+                    <button class="modal-close" onclick="closeModalDirect()">Close ✕</button>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <!-- 详情内容动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 通知 -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        let currentCategory = 'all';
+        let barnEntries = JSON.parse(localStorage.getItem('barnEntries')) || [];
+        let barnDiaries = JSON.parse(localStorage.getItem('barnDiaries')) || [];
+        let trashItems = JSON.parse(localStorage.getItem('trashItems')) || [];
+
+        // 分类配置
+        const categories = {
+            all: { name: 'All Notes', icon: '📚', color: 'blue' },
+            lecture: { name: 'Lectures', icon: '📖', color: 'yellow' },
+            experiment: { name: 'Experiments', icon: '🧪', color: 'green' },
+            paper: { name: 'Papers', icon: '📜', color: 'purple' },
+            project: { name: 'Projects', icon: '📗', color: 'blue' },
+            weekly: { name: 'Weekly Reports', icon: '📊', color: 'red' },
+            reference: { name: 'References', icon: '📑', color: 'teal' },
+            idea: { name: 'My Ideas', icon: '💡', color: 'orange' },
+            archive: { name: 'Archive', icon: '🗃️', color: 'brown' }
+        };
+
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 初始化分类列表
+        function renderCategories() {
+            const list = document.getElementById('category-list');
+            list.innerHTML = '';
+            Object.keys(categories).forEach(key => {
+                if (key === 'all') return;
+                const cat = categories[key];
+                const count = getCategoryCount(key);
+                const item = document.createElement('div');
+                item.className = 'category-item' + (currentCategory === key ? ' active' : '');
+                item.onclick = () => selectCategory(key);
+                item.innerHTML = `
+                    <span class="category-icon">${cat.icon}</span>
+                    <span class="category-name">${cat.name}</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function getCategoryCount(category) {
+            const fileCount = barnEntries.filter(e => e.category === category).length;
+            const diaryCount = barnDiaries.filter(d => d.category === category).length;
+            return fileCount + diaryCount;
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            renderCategories();
+            renderJars();
+            // 同步显示该分类下的文件
+            showCategoryEntries(category);
+        }
+
+        // 渲染置物架
+        function renderJars() {
+            const shelfArea = document.getElementById('shelf-area');
+            
+            const allCategories = ['lecture', 'experiment', 'project', 'paper'];
+            const moreCategories = ['weekly', 'reference', 'idea', 'archive'];
+
+            // 直接渲染所有瓶子到shelf-area
+            shelfArea.innerHTML = '';
+            [...allCategories, ...moreCategories].forEach(cat => {
+                shelfArea.appendChild(createJar(cat));
+            });
+        }
+
+        function createJar(category) {
+            const cat = categories[category];
+            const count = getCategoryCount(category);
+            const jar = document.createElement('div');
+            jar.className = `jar jar-${category}` + (currentCategory === category ? ' selected' : '');
+            jar.onclick = () => showCategoryEntries(category);
+            
+            jar.innerHTML = `
+                <div class="jar-label">
+                    <div class="jar-icon">${cat.icon}</div>
+                    <div class="jar-name">${cat.name}</div>
+                    <div class="jar-count">(${count})</div>
+                </div>
+            `;
+            return jar;
+        }
+
+        // 显示分类下的条目
+        function showCategoryEntries(category) {
+            const cat = categories[category];
+            const files = barnEntries.filter(e => e.category === category);
+            const diaries = barnDiaries.filter(d => d.category === category);
+            
+            if (files.length === 0 && diaries.length === 0) {
+                showToast(`No entries in ${cat.name}`);
+                return;
+            }
+
+            const modal = document.getElementById('modal-overlay');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            
+            title.textContent = `${cat.icon} ${cat.name} (${files.length + diaries.length})`;
+            
+            let html = '';
+            
+            if (files.length > 0) {
+                html += '<div class="modal-field"><div class="modal-field-label">📁 Files</div>';
+                files.forEach((f, i) => {
+                    html += `<div class="modal-field-value" style="cursor:pointer; margin-bottom:8px;" onclick="showFileDetail(${i}, 'file')">
+                        <strong>${f.fileName || f.summary || 'Untitled'}</strong><br>
+                        <small>📅 ${f.date || 'No date'} | 📊 ${f.progress || 0}%</small>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+            
+            if (diaries.length > 0) {
+                html += '<div class="modal-field"><div class="modal-field-label">📜 Diaries</div>';
+                diaries.forEach((d, i) => {
+                    html += `<div class="modal-field-value" style="cursor:pointer; margin-bottom:8px;" onclick="showDiaryDetail(${i})">
+                        <strong>${d.name || 'Untitled'}</strong><br>
+                        <small>📅 ${d.date} | ${d.category}</small>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+            
+            body.innerHTML = html;
+            modal.classList.add('active');
+        }
+
+        function showFileDetail(index, type) {
+            const files = barnEntries.filter(e => e.category === currentCategory);
+            const f = files[index];
+            if (!f) return;
+            
+            const modal = document.getElementById('modal-overlay');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            
+            title.textContent = `📄 ${f.fileName || f.summary || 'Untitled'}`;
+            body.innerHTML = `
+                <div class="modal-field">
+                    <div class="modal-field-label">📁 File Name</div>
+                    <div class="modal-field-value">${f.fileName || 'N/A'}</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">🏷️ Category</div>
+                    <div class="modal-field-value">${f.category || 'N/A'}</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">📅 Date</div>
+                    <div class="modal-field-value">${f.date || 'N/A'}</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">📊 Progress</div>
+                    <div class="modal-field-value">${f.progress || 0}%</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">📝 Summary</div>
+                    <div class="modal-field-value">${f.summary || 'No summary'}</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">💭 Notes</div>
+                    <div class="modal-field-value">${f.notes || 'No notes'}</div>
+                </div>
+                <div style="margin-top: 16px; display: flex; gap: 8px;">
+                    <button class="modal-close" style="background:#7CB342;border-color:#2D4A15;" onclick="restoreItem('${f.id}', 'file')">♻️ Restore</button>
+                    <button class="modal-close" onclick="deleteItem('${f.id}', 'file')">🗑️ Delete</button>
+                </div>
+            `;
+        }
+
+        function showDiaryDetail(index) {
+            const diaries = barnDiaries.filter(d => d.category === currentCategory);
+            const d = diaries[index];
+            if (!d) return;
+            
+            const modal = document.getElementById('modal-overlay');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            
+            title.textContent = `📜 ${d.name || 'Diary'}`;
+            body.innerHTML = `
+                <div class="modal-field">
+                    <div class="modal-field-label">📅 Date</div>
+                    <div class="modal-field-value">${d.date || 'N/A'}</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">🏷️ Category</div>
+                    <div class="modal-field-value">${d.category || 'N/A'}</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">🔑 Key Points</div>
+                    <div class="modal-field-value">${d.keyPoints || 'No key points'}</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">💭 My Thoughts</div>
+                    <div class="modal-field-value">${d.thoughts || 'No thoughts'}</div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-field-label">➡️ Next Steps</div>
+                    <div class="modal-field-value">${d.nextSteps || 'No next steps'}</div>
+                </div>
+            `;
+        }
+
+        function closeModal(e) {
+            if (e.target === document.getElementById('modal-overlay')) {
+                closeModalDirect();
+            }
+        }
+
+        function closeModalDirect() {
+            document.getElementById('modal-overlay').classList.remove('active');
+        }
+
+        // 搜索
+        function searchEntries() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            if (!query) {
+                renderJars();
+                return;
+            }
+            
+            // 简单搜索演示
+            showToast(`Search: "${query}" - ${countMatches(query)} matches`);
+        }
+
+        function countMatches(query) {
+            let count = 0;
+            barnEntries.forEach(f => {
+                if ((f.fileName || '').toLowerCase().includes(query) ||
+                    (f.summary || '').toLowerCase().includes(query)) {
+                    count++;
+                }
+            });
+            barnDiaries.forEach(d => {
+                if ((d.name || '').toLowerCase().includes(query) ||
+                    (d.thoughts || '').toLowerCase().includes(query)) {
+                    count++;
+                }
+            });
+            return count;
+        }
+
+        function showTrash() {
+            showToast(`Trash: ${trashItems.length} items`);
+        }
+
+        function toggleView() {
+            showToast('View options');
+        }
+
+        function restoreItem(id, type) {
+            showToast('Item restored!');
+        }
+
+        function deleteItem(id, type) {
+            showToast('Item moved to trash');
+            closeModalDirect();
+        }
+
+        // 初始化
+        renderCategories();
+        renderJars();
+    </script>
+</body>
+</html>

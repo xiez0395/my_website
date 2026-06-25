@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>像素科研农场 - 知识库</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body class="warehouse-body">
+    <div class="warehouse-container">
+        <header class="warehouse-header">
+            <nav class="warehouse-nav">
+                <button class="nav-btn" onclick="location.href='index.html'">🏠 工作室</button>
+            </nav>
+            <h1 class="warehouse-title">🏠 知识谷仓</h1>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="搜索条目..." oninput="searchEntries()">
+            </div>
+        </header>
+
+        <main class="warehouse-content">
+            <div class="shelf-row">
+                <div class="jar-section" data-category="课件">
+                    <div class="jar" onclick="toggleJar('课件')">
+                        <span class="jar-icon">📖</span>
+                        <span class="jar-label">课件</span>
+                        <span class="jar-count" id="count-课件">0</span>
+                    </div>
+                    <div class="jar-contents" id="contents-课件">
+                        <div class="entry-list" id="list-课件"></div>
+                    </div>
+                </div>
+
+                <div class="jar-section" data-category="实验">
+                    <div class="jar" onclick="toggleJar('实验')">
+                        <span class="jar-icon">🧪</span>
+                        <span class="jar-label">实验</span>
+                        <span class="jar-count" id="count-实验">0</span>
+                    </div>
+                    <div class="jar-contents" id="contents-实验">
+                        <div class="entry-list" id="list-实验"></div>
+                    </div>
+                </div>
+
+                <div class="jar-section" data-category="文献">
+                    <div class="jar" onclick="toggleJar('文献')">
+                        <span class="jar-icon">📜</span>
+                        <span class="jar-label">文献</span>
+                        <span class="jar-count" id="count-文献">0</span>
+                    </div>
+                    <div class="jar-contents" id="contents-文献">
+                        <div class="entry-list" id="list-文献"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <span class="empty-icon">📭</span>
+                <p>谷仓里还没有任何物品...</p>
+                <p>快去工作室种植吧！</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
